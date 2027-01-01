@@ -1,6 +1,5 @@
 /* =========================================================
    VOUCHER MODULE
-   Reads form inputs, computes totals, updates preview.
    ========================================================= */
 
 window.VoucherModule = (function () {
@@ -8,36 +7,38 @@ window.VoucherModule = (function () {
     function renderPreview(data) {
         if (!document.getElementById('voucher-paper')) return;
 
-        // ---- Shop header ----
+        /* ---- Shop header ---- */
         setText('v-shopName', data.shop.name || 'দোকানের নাম');
         document.getElementById('v-shopAddress').innerHTML =
-            `<i class="fa-solid fa-location-dot"></i> ${data.shop.address || 'ঠিকানা'}`;
+            `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(data.shop.address || 'ঠিকানা')}`;
         document.getElementById('v-shopContact').innerHTML =
-            `<i class="fa-solid fa-phone"></i> মোবাইল: ${data.shop.contact || 'মোবাইল'}`;
+            `<i class="fa-solid fa-phone"></i> ${escapeHtml(data.shop.contact || 'মোবাইল')}`;
 
-        // ---- Logo ----
+        /* ---- Logo (uses uploaded dataURL or fallback file) ---- */
         const logoBox = document.getElementById('v-logo-container');
-        if (data.shop.logo) {
-            logoBox.innerHTML = `<img src="${data.shop.logo}" class="v-logo-img" alt="Logo">`;
-        } else {
-            logoBox.innerHTML = '';
-        }
+        const logoSrc = data.shop.logo || CONFIG.DEFAULT_LOGO;
+        logoBox.innerHTML = `<img src="${logoSrc}" class="v-logo-img" alt="Logo"
+            onerror="this.style.display='none'">`;
 
-        // ---- Meta ----
+        /* ---- Meta ---- */
         setText('v-custName', data.customer.name || '—');
         setText('v-voucherNo', data.customer.voucherNo || '—');
-        setText('v-date', new Date().toLocaleDateString('bn-BD', {
+
+        const now = new Date();
+        setText('v-date', now.toLocaleDateString('bn-BD', {
             year: 'numeric', month: 'long', day: 'numeric'
         }));
+        setText('v-time', now.toLocaleTimeString('bn-BD', {
+            hour: '2-digit', minute: '2-digit'
+        }));
 
-        // ---- Items ----
+        /* ---- Items ---- */
         const tbody = document.getElementById('v-items-body');
         tbody.innerHTML = '';
         let subtotal = 0;
 
         if (!data.items.length) {
-            tbody.innerHTML =
-                `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">কোনো আইটেম যোগ করা হয়নি</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="v-empty">কোনো আইটেম যোগ করা হয়নি</td></tr>`;
         } else {
             data.items.forEach((it, idx) => {
                 const lineTotal = it.price * it.qty;
@@ -48,13 +49,13 @@ window.VoucherModule = (function () {
                     <td>${escapeHtml(it.name || '—')}</td>
                     <td class="text-right">${formatBnWithComma(it.price)}</td>
                     <td class="text-center">${toBengaliNumerals(it.qty)}</td>
-                    <td class="text-right">${formatBnWithComma(lineTotal)}</td>
+                    <td class="text-right"><strong>${formatBnWithComma(lineTotal)}</strong></td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // ---- Totals ----
+        /* ---- Totals ---- */
         const prevDue  = data.adjustments.prevDue  || 0;
         const discount = data.adjustments.discount || 0;
         const paid     = data.adjustments.paid     || 0;
@@ -72,14 +73,13 @@ window.VoucherModule = (function () {
         return { subtotal, prevDue, discount, grandTotal, paid, due };
     }
 
-    /* Collect form -> plain data object (used for save/history) */
     function collectFormData() {
         return {
             shop: {
                 name:    val('shopName'),
                 contact: val('shopContact'),
                 address: val('shopAddress'),
-                logo:    window._logoDataUrl || ''
+                logo:    window._logoDataUrl || CONFIG.DEFAULT_LOGO
             },
             customer: {
                 name:      val('custName'),
@@ -94,29 +94,24 @@ window.VoucherModule = (function () {
         };
     }
 
-    /* Populate form fields from a saved data object */
     function populateForm(data) {
         if (!data) return;
+
         setVal('shopName',    data.shop?.name    || '');
         setVal('shopContact', data.shop?.contact || '');
         setVal('shopAddress', data.shop?.address || '');
         setVal('custName',    data.customer?.name      || '');
         setVal('voucherNo',   data.customer?.voucherNo || '');
 
-        // Adjustments
         setVal('prevDue',    data.adjustments?.prevDue  ?? 0);
         setVal('discount',   data.adjustments?.discount ?? 0);
         setVal('paidAmount', data.adjustments?.paid     ?? 0);
 
-        // Items
         ItemsModule.clearAll();
         (data.items || []).forEach(it => ItemsModule.addRow(it.name, it.price, it.qty));
-        if (!data.items || !data.items.length) {
-            ItemsModule.addRow();
-        }
+        if (!data.items || !data.items.length) ItemsModule.addRow();
 
-        // Logo
-        window._logoDataUrl = data.shop?.logo || '';
+        window._logoDataUrl = data.shop?.logo || CONFIG.DEFAULT_LOGO;
         updateVoucher();
     }
 
@@ -125,7 +120,7 @@ window.VoucherModule = (function () {
     function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
     function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
     function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({
+        return String(s ?? '').replace(/[&<>"']/g, c => ({
             '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
         }[c]));
     }
@@ -133,7 +128,6 @@ window.VoucherModule = (function () {
     return { renderPreview, collectFormData, populateForm };
 })();
 
-/* Global function bound to form inputs (used by inline oninput) */
 window.updateVoucher = function () {
     const data = VoucherModule.collectFormData();
     VoucherModule.renderPreview(data);
