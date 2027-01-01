@@ -1,5 +1,5 @@
 /* =========================================================
-   MODERN COLORFUL VOUCHER
+   MODERN COLORFUL VOUCHER — COMPLETE STYLESHEET
    ========================================================= */
 
 .voucher-paper {
@@ -13,7 +13,7 @@
     font-size: 0.9rem;
 }
 
-/* Top gradient accent bar */
+/* ---------- Top gradient accent bar ---------- */
 .v-topbar {
     height: 8px;
     background: linear-gradient(90deg, #2563eb 0%, #7c3aed 40%, #db2777 70%, #f59e0b 100%);
@@ -70,39 +70,96 @@
     border-radius: 8px;
 }
 
-/* ---------- Meta strip ---------- */
+/* =========================================================
+   META STRIP — STACKED VERTICAL (NEW)
+   ========================================================= */
 .v-meta {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-    margin: 1.25rem 2rem 1rem 2rem;
-    background: #f8fafc;
-    border-radius: 10px;
-    border: 1px dashed #cbd5e1;
-    overflow: hidden;
-}
-.v-meta-item {
-    padding: 10px 14px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    border-right: 1px dashed #cbd5e1;
-}
-.v-meta-item:last-child { border-right: none; }
-.v-meta-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-.v-meta-value {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #0f172a;
+    gap: 10px;
+    margin: 1.25rem 2rem 1.25rem 2rem;
+    padding: 0;
 }
 
-/* ---------- Items table ---------- */
+.v-meta-item {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Left color accent bar — different color per row */
+.v-meta-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 12px 0 0 12px;
+}
+.v-meta-item:nth-child(1)::before { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+.v-meta-item:nth-child(2)::before { background: linear-gradient(180deg, #7c3aed, #6d28d9); }
+.v-meta-item:nth-child(3)::before { background: linear-gradient(180deg, #db2777, #be185d); }
+
+/* Soft corner blob */
+.v-meta-item::after {
+    content: "";
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    opacity: 0.06;
+}
+.v-meta-item:nth-child(1)::after { background: #2563eb; }
+.v-meta-item:nth-child(2)::after { background: #7c3aed; }
+.v-meta-item:nth-child(3)::after { background: #db2777; }
+
+.v-meta-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.v-meta-label::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+}
+
+.v-meta-value {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+/* Date + Time separator */
+.v-meta-sep {
+    color: #cbd5e1;
+    margin: 0 4px;
+    font-weight: 400;
+}
+
+/* =========================================================
+   ITEMS TABLE
+   ========================================================= */
 .v-table {
     width: calc(100% - 4rem);
     margin: 0 2rem 1.25rem 2rem;
@@ -144,7 +201,9 @@
     font-style: italic;
 }
 
-/* ---------- Summary ---------- */
+/* =========================================================
+   SUMMARY
+   ========================================================= */
 .v-summary-container {
     display: flex;
     justify-content: flex-end;
@@ -187,7 +246,9 @@
 .v-summary-table tr.due-row td:first-child { color: #b91c1c !important; }
 .v-summary-table tr.due-row td.text-right { color: #b91c1c !important; }
 
-/* ---------- Signatures ---------- */
+/* =========================================================
+   SIGNATURES
+   ========================================================= */
 .v-signatures {
     margin-top: 3rem;
     padding: 0 3rem;
@@ -206,7 +267,9 @@
     color: #334155;
 }
 
-/* ---------- Footer note ---------- */
+/* =========================================================
+   FOOTER NOTE
+   ========================================================= */
 .v-footer-note {
     text-align: center;
     margin-top: 1.5rem;
@@ -217,59 +280,29 @@
 .v-footer-note i { color: #db2777; }
 
 /* =========================================================
-   PRINT STYLES — FIXED
-   ========================================================= */
-/* =========================================================
-   PRINT STYLES — RELIABLE
+   PRINT STYLES — SCREEN-ACCURATE
+   Key: force fixed layout inside print so mobile media
+        queries don't collapse the voucher.
    ========================================================= */
 @media print {
     @page {
         size: A4;
-        margin: 8mm;
+        margin: 10mm;
     }
 
-    /* Reset page */
+    /* Force color printing everywhere */
     html, body {
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
-    }
-
-    /* Hide everything by default */
-    body * {
-        visibility: hidden !important;
-    }
-
-    /* Re-show the voucher AND every ancestor of it */
-    #voucher-paper,
-    #voucher-paper * {
-        visibility: visible !important;
-    }
-
-    /* Position the voucher at the top-left of the page */
-    #voucher-paper {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
+        background: #ffffff !important;
         margin: 0 !important;
-        padding: 0 0 1rem 0 !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        padding: 0 !important;
     }
 
-    /* Hide UI chrome explicitly (belt & braces) */
-    .nav-bar,
+    /* Hide UI chrome */
     .app-header,
+    .nav-bar,
     .app-footer,
     .action-bar,
     .form-section,
@@ -277,45 +310,142 @@
         display: none !important;
     }
 
-    /* Keep wrapper containers visible so voucher isn't clipped */
-    .main-container,
-    .generator-view,
-    .builder-grid,
-    .preview-section {
+    /* Collapse layout wrappers to full width */
+    .main-container {
         display: block !important;
-        position: static !important;
-        width: 100% !important;
         max-width: 100% !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-        box-shadow: none !important;
+    }
+    .generator-view,
+    .builder-grid {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+    .preview-section {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         border: none !important;
+        box-shadow: none !important;
         background: transparent !important;
-        overflow: visible !important;
     }
 
-    /* Force color printing on gradients & key backgrounds */
+    /* The voucher — normal flow, full printable width */
+    #voucher-paper {
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* ★ CRITICAL: override mobile media-queries inside print ★ */
+    .v-header {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        text-align: left !important;
+        padding: 1rem 1.5rem 0.75rem 1.5rem !important;
+    }
+    .v-logo-box {
+        margin: 0 !important;      /* undo mobile centering */
+        width: 80px !important;
+        height: 80px !important;
+    }
+    .v-meta {
+        display: flex !important;
+        flex-direction: column !important;
+        grid-template-columns: none !important;
+        margin: 0.75rem 1.5rem !important;
+        gap: 8px !important;
+    }
+    .v-meta-item {
+        padding: 9px 12px 9px 15px !important;
+    }
+    .v-table {
+        width: calc(100% - 3rem) !important;
+        margin: 0 1.5rem 1rem 1.5rem !important;
+    }
+    .v-summary-container {
+        padding: 0 1.5rem !important;
+        justify-content: flex-end !important;
+    }
+    .v-summary-table { width: 260px !important; }
+    .v-signatures {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        padding: 0 2rem !important;
+        margin-top: 2rem !important;
+        gap: 2rem !important;
+    }
+    .sig-box {
+        width: 160px !important;
+        max-width: none !important;
+    }
+
+    /* Preserve all colorful elements */
     .v-topbar,
+    .v-header,
     .v-table thead th,
     .v-summary-table tr.total-row td,
     .v-summary-table tr.due-row td,
-    .v-header {
+    .v-meta-item::before,
+    .v-meta-item::after {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
     }
 
-    /* Solid title color (text-fill transparent doesn't print) */
+    /* Solid title color (gradient text prints blank otherwise) */
     .v-shop-info h2 {
         -webkit-text-fill-color: #1e3a8a !important;
         color: #1e3a8a !important;
         background: none !important;
     }
 
-    /* Tighter spacing for print */
-    .v-header { padding: 1rem 1.5rem 0.75rem 1.5rem !important; }
-    .v-meta { margin: 0.75rem 1.5rem !important; }
-    .v-table { width: calc(100% - 3rem) !important; margin: 0 1.5rem 1rem 1.5rem !important; }
-    .v-summary-container { padding: 0 1.5rem !important; }
-    .v-signatures { padding: 0 2rem !important; margin-top: 2rem !important; }
+    /* Don't break rows across pages */
+    .v-table tr,
+    .v-summary-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE — screen only (mobile)
+   ========================================================= */
+@media screen and (max-width: 768px) {
+    .v-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    .v-logo-box { margin: 0 auto; }
+    .v-summary-container { justify-content: center; padding: 0 1rem; }
+    .v-summary-table { width: 100%; }
+    .v-signatures {
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+    .sig-box { width: 100%; max-width: 220px; }
+}
+@media screen and (max-width: 420px) {
+    .v-meta { margin: 0.75rem 1rem; }
+    .v-table { width: calc(100% - 2rem); margin: 0 1rem 1rem 1rem; }
+    .v-meta-item { padding: 9px 10px 9px 14px; }
 }
