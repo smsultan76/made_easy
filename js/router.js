@@ -1,14 +1,11 @@
 /* =========================================================
-   ROUTER MODULE  (URL-based: hash routing)
-   Maps location.hash -> views & nav state.
+   ROUTER MODULE (hash-based URL routing)
    ========================================================= */
 
 window.Router = {
 
     _outlet: null,
     _currentPath: null,
-
-    /* View renderers registry — each returns HTML string */
     views: {},
 
     init() {
@@ -26,8 +23,7 @@ window.Router = {
     },
 
     getPath() {
-        const hash = window.location.hash.replace(/^#/, '') || '/';
-        return hash;
+        return window.location.hash.replace(/^#/, '') || '/';
     },
 
     render() {
@@ -37,16 +33,14 @@ window.Router = {
 
         this._currentPath = path;
 
-        // Update nav
         document.getElementById('nav-title').textContent = route.title;
-        const backBtn = document.getElementById('btn-back');
-        backBtn.style.display = (path === '/') ? 'none' : 'inline-flex';
-        document.getElementById('nav-history-link').style.display = (path === '/history') ? 'none' : 'inline-flex';
+        document.getElementById('btn-back').style.display =
+            (path === '/') ? 'none' : 'inline-flex';
+        document.getElementById('nav-history-link').style.display =
+            (path === '/history') ? 'none' : 'inline-flex';
 
-        // Render outlet
         if (viewFn) {
             this._outlet.innerHTML = viewFn();
-            // Let the view module hook after DOM insertion
             if (typeof window.onRouteRendered === 'function') {
                 window.onRouteRendered(path);
             }
