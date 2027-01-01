@@ -1,20 +1,20 @@
 /* =========================================================
    MAIN MODULE
-   Bootstraps app: loads defaults, registers views, initializes router.
    ========================================================= */
 
 (async function bootstrap() {
 
-    /* Footer year */
     document.getElementById('year').textContent = new Date().getFullYear();
+    window._logoDataUrl = CONFIG.DEFAULT_LOGO;
 
-    /* Global logo holder */
-    window._logoDataUrl = '';
-
-    /* Load defaults from API/JSON */
+    /* Load defaults from JSON */
     const defaults = await API.fetchDefaults();
+    console.log('[App] Defaults:', defaults);
 
-    /* ---------- Register Views ---------- */
+    /* Ensure a fresh voucher number if blank */
+    if (!defaults.customer.voucherNo) {
+        defaults.customer.voucherNo = window.generateVoucherNo();
+    }
 
     /* ---------- HOME ---------- */
     Router.register('/', () => `
@@ -56,7 +56,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="shopLogo">লোগো (ঐচ্ছিক)</label>
+                        <label for="shopLogo">লোগো পরিবর্তন (ঐচ্ছিক)</label>
                         <input type="file" id="shopLogo" class="form-control" accept="image/*" onchange="loadLogo(event)">
                     </div>
 
@@ -68,7 +68,12 @@
                         </div>
                         <div class="form-group">
                             <label for="voucherNo">ভাউচার নম্বর</label>
-                            <input type="text" id="voucherNo" class="form-control" value="${escapeAttr(defaults.customer.voucherNo)}" oninput="updateVoucher()">
+                            <div style="display:flex;gap:6px;">
+                                <input type="text" id="voucherNo" class="form-control" value="${escapeAttr(defaults.customer.voucherNo)}" oninput="updateVoucher()">
+                                <button type="button" class="btn-icon" title="নতুন নম্বর" onclick="regenVoucherNo()">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -106,55 +111,83 @@
                             <i class="fa-solid fa-floppy-disk"></i> সেভ
                         </button>
                         <button class="btn-print" onclick="window.print()">
-                            <i class="fa-solid fa-print"></i> প্রিন্ট / PDF সেভ
+                            <i class="fa-solid fa-print"></i> প্রিন্ট / PDF
                         </button>
                     </div>
 
+                    <!-- ============ VOUCHER PAPER ============ -->
                     <div class="voucher-paper" id="voucher-paper">
+
+                        <!-- Colorful top bar -->
+                        <div class="v-topbar"></div>
+
+                        <!-- Header -->
                         <div class="v-header">
                             <div class="v-shop-info">
                                 <h2 id="v-shopName"></h2>
                                 <p id="v-shopAddress"></p>
                                 <p id="v-shopContact"></p>
                             </div>
-                            <div id="v-logo-container"></div>
+                            <div id="v-logo-container" class="v-logo-box"></div>
                         </div>
 
+                        <!-- Meta strip -->
                         <div class="v-meta">
-                            <p>ক্রেতার নাম: <span id="v-custName">—</span></p>
-                            <p>মেমো নং: <span id="v-voucherNo">—</span></p>
-                            <p>তারিখ: <span id="v-date"></span></p>
+                            <div class="v-meta-item">
+                                <span class="v-meta-label">ক্রেতার নাম</span>
+                                <span class="v-meta-value" id="v-custName">—</span>
+                            </div>
+                            <div class="v-meta-item">
+                                <span class="v-meta-label">মেমো নং</span>
+                                <span class="v-meta-value" id="v-voucherNo">—</span>
+                            </div>
+                            <div class="v-meta-item">
+                                <span class="v-meta-label">তারিখ</span>
+                                <span class="v-meta-value" id="v-date"></span>
+                            </div>
+                            <div class="v-meta-item">
+                                <span class="v-meta-label">সময়</span>
+                                <span class="v-meta-value" id="v-time"></span>
+                            </div>
                         </div>
 
+                        <!-- Items table -->
                         <table class="v-table">
                             <thead>
                                 <tr>
                                     <th class="text-center" style="width:40px;">ক্রম</th>
                                     <th>পণ্যের বিবরণ</th>
-                                    <th class="text-right">একক দর (৳)</th>
+                                    <th class="text-right">একক দর</th>
                                     <th class="text-center">পরিমাণ</th>
-                                    <th class="text-right">মোট (৳)</th>
+                                    <th class="text-right">মোট</th>
                                 </tr>
                             </thead>
                             <tbody id="v-items-body"></tbody>
                         </table>
 
+                        <!-- Summary -->
                         <div class="v-summary-container">
                             <table class="v-summary-table">
-                                <tr><td>সাব-টোটাল:</td><td class="text-right"><span id="v-subtotal">০</span> ৳</td></tr>
-                                <tr><td>আগের পাওনা:</td><td class="text-right"><span id="v-prevDue">০</span> ৳</td></tr>
-                                <tr><td>ডিসকাউন্ট:</td><td class="text-right">- <span id="v-discount">০</span> ৳</td></tr>
-                                <tr class="total-row"><td>সর্বমোট:</td><td class="text-right"><span id="v-grandTotal">০</span> ৳</td></tr>
-                                <tr><td>জমা/পরিশোধ:</td><td class="text-right"><span id="v-paid">০</span> ৳</td></tr>
-                                <tr style="font-weight:600;color:#dc2626;"><td>অবশিষ্ট বকেয়া:</td><td class="text-right"><span id="v-due">০</span> ৳</td></tr>
+                                <tr><td>সাব-টোটাল</td><td class="text-right"><span id="v-subtotal">০</span> ৳</td></tr>
+                                <tr><td>আগের পাওনা</td><td class="text-right"><span id="v-prevDue">০</span> ৳</td></tr>
+                                <tr><td>ডিসকাউন্ট</td><td class="text-right">− <span id="v-discount">০</span> ৳</td></tr>
+                                <tr class="total-row"><td>সর্বমোট</td><td class="text-right"><span id="v-grandTotal">০</span> ৳</td></tr>
+                                <tr><td>জমা/পরিশোধ</td><td class="text-right"><span id="v-paid">০</span> ৳</td></tr>
+                                <tr class="due-row"><td>অবশিষ্ট বকেয়া</td><td class="text-right"><span id="v-due">০</span> ৳</td></tr>
                             </table>
                         </div>
 
+                        <!-- Footer with signatures -->
                         <div class="v-signatures">
                             <div class="sig-box"><div class="sig-line"></div><p>ক্রেতার স্বাক্ষর</p></div>
-                            <div class="sig-box"><div class="sig-line"></div><p>বিক্রেতার/প্রস্তুতকারীর স্বাক্ষর</p></div>
+                            <div class="sig-box"><div class="sig-line"></div><p>বিক্রেতার স্বাক্ষর</p></div>
+                        </div>
+
+                        <div class="v-footer-note">
+                            <i class="fa-solid fa-heart"></i> ধন্যবাদ! আবার আসবেন।
                         </div>
                     </div>
+                    <!-- ============ /VOUCHER PAPER ============ -->
                 </div>
             </div>
         </section>
@@ -193,13 +226,13 @@
     /* ---------- After-route hook ---------- */
     window.onRouteRendered = function (path) {
         if (path === '/create') {
-            // Populate items for generator view
             ItemsModule.clearAll();
             (defaults.items || []).forEach(it => ItemsModule.addRow(it.name, it.price, it.qty));
             if (!defaults.items || !defaults.items.length) ItemsModule.addRow();
+
+            window._logoDataUrl = defaults.shop.logo || CONFIG.DEFAULT_LOGO;
             updateVoucher();
 
-            // Restore pending history voucher if user clicked "load"
             if (window._pendingLoadVoucher) {
                 VoucherModule.populateForm(window._pendingLoadVoucher);
                 window._pendingLoadVoucher = null;
@@ -228,10 +261,18 @@
         reader.readAsDataURL(file);
     };
 
-    /* ---------- Save / Load / Delete (history) ---------- */
+    /* ---------- Regenerate voucher number ---------- */
+    window.regenVoucherNo = function () {
+        const el = document.getElementById('voucherNo');
+        if (el) {
+            el.value = window.generateVoucherNo();
+            updateVoucher();
+        }
+    };
+
+    /* ---------- Save / Load / Delete ---------- */
     window.saveCurrentVoucher = async function () {
-        const data = VoucherModule.collectFormData();
-        await API.saveVoucher(data);
+        await API.saveVoucher(VoucherModule.collectFormData());
         showToast('ভাউচার সেভ হয়েছে ✅');
     };
 
@@ -245,7 +286,7 @@
     window.deleteHistoryVoucher = function (id) {
         if (!confirm('এই ভাউচারটি মুছে ফেলবেন?')) return;
         API.deleteVoucher(id);
-        Router.render(); // re-render current route
+        Router.render();
         showToast('ভাউচার মুছে ফেলা হয়েছে');
     };
 
