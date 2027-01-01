@@ -3,11 +3,11 @@
         "name": "সুলতান ট্রেডার্স",
         "contact": "০১৭০০-১২৩৪৫৬",
         "address": "নিউ মার্কেট, ঢাকা",
-        "logo": ""
+        "logo": "data/logo.jpg"
     },
     "customer": {
         "name": "মেসার্স আবির এন্ড ব্রাদার্স",
-        "voucherNo": "INV-1001"
+        "voucherNo": ""
     },
     "items": [
         { "name": "রাইস কুকার (২.৮ লিটার)", "price": 2800, "qty": 1 },
