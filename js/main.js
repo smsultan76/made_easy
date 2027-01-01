@@ -1,5 +1,5 @@
 /* =========================================================
-   MAIN MODULE
+   MAIN MODULE  (fixed)
    ========================================================= */
 
 (async function bootstrap() {
@@ -7,16 +7,13 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     window._logoDataUrl = CONFIG.DEFAULT_LOGO;
 
-    /* Load defaults from JSON */
+    /* Load defaults */
     const defaults = await API.fetchDefaults();
-    console.log('[App] Defaults:', defaults);
+    console.log('[App] Defaults loaded:', defaults);
 
-    /* Ensure a fresh voucher number if blank */
-    if (!defaults.customer.voucherNo) {
-        defaults.customer.voucherNo = window.generateVoucherNo();
-    }
-
-    /* ---------- HOME ---------- */
+    /* =====================================================
+       HOME
+       ===================================================== */
     Router.register('/', () => `
         <section class="home-view">
             <div class="hero-section">
@@ -34,7 +31,9 @@
         </section>
     `);
 
-    /* ---------- GENERATOR ---------- */
+    /* =====================================================
+       GENERATOR
+       ===================================================== */
     Router.register('/create', () => `
         <section class="generator-view">
             <div class="builder-grid">
@@ -43,64 +42,82 @@
                     <div class="section-title"><i class="fa-solid fa-store"></i> দোকানের তথ্য</div>
                     <div class="form-group">
                         <label for="shopName">দোকানের নাম</label>
-                        <input type="text" id="shopName" class="form-control" value="${escapeAttr(defaults.shop.name)}" oninput="updateVoucher()">
+                        <input type="text" id="shopName" class="form-control"
+                               value="${escapeAttr(defaults.shop.name)}">
                     </div>
                     <div class="two-col">
                         <div class="form-group">
                             <label for="shopContact">মোবাইল নম্বর</label>
-                            <input type="text" id="shopContact" class="form-control" value="${escapeAttr(defaults.shop.contact)}" oninput="updateVoucher()">
+                            <input type="text" id="shopContact" class="form-control"
+                                   value="${escapeAttr(defaults.shop.contact)}">
                         </div>
                         <div class="form-group">
                             <label for="shopAddress">দোকানের ঠিকানা</label>
-                            <input type="text" id="shopAddress" class="form-control" value="${escapeAttr(defaults.shop.address)}" oninput="updateVoucher()">
+                            <input type="text" id="shopAddress" class="form-control"
+                                   value="${escapeAttr(defaults.shop.address)}">
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="shopLogo">লোগো পরিবর্তন (ঐচ্ছিক)</label>
-                        <input type="file" id="shopLogo" class="form-control" accept="image/*" onchange="loadLogo(event)">
+                        <input type="file" id="shopLogo" class="form-control"
+                               accept="image/*" onchange="loadLogo(event)">
                     </div>
 
-                    <div class="section-title" style="margin-top:1.5rem;"><i class="fa-solid fa-user"></i> কাস্টমারের তথ্য</div>
+                    <div class="section-title" style="margin-top:1.5rem;">
+                        <i class="fa-solid fa-user"></i> কাস্টমারের তথ্য
+                    </div>
                     <div class="two-col">
                         <div class="form-group">
                             <label for="custName">ক্রেতার নাম</label>
-                            <input type="text" id="custName" class="form-control" value="${escapeAttr(defaults.customer.name)}" oninput="updateVoucher()">
+                            <input type="text" id="custName" class="form-control"
+                                   value="${escapeAttr(defaults.customer.name)}">
                         </div>
                         <div class="form-group">
                             <label for="voucherNo">ভাউচার নম্বর</label>
                             <div style="display:flex;gap:6px;">
-                                <input type="text" id="voucherNo" class="form-control" value="${escapeAttr(defaults.customer.voucherNo)}" oninput="updateVoucher()">
-                                <button type="button" class="btn-icon" title="নতুন নম্বর" onclick="regenVoucherNo()">
+                                <input type="text" id="voucherNo" class="form-control" value="">
+                                <button type="button" class="btn-icon" title="নতুন নম্বর"
+                                        onclick="regenVoucherNo()">
                                     <i class="fa-solid fa-rotate"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="section-title" style="margin-top:1.5rem;"><i class="fa-solid fa-list-check"></i> পণ্য তালিকা</div>
+                    <div class="section-title" style="margin-top:1.5rem;">
+                        <i class="fa-solid fa-list-check"></i> পণ্য তালিকা
+                    </div>
                     <div class="items-form-header">
-                        <span>আইটেম নাম</span><span>একক দর (৳)</span><span>পরিমাণ</span><span></span>
+                        <span>আইটেম নাম</span>
+                        <span>একক দর (৳)</span>
+                        <span>পরিমাণ</span>
+                        <span></span>
                     </div>
                     <div id="items-container"></div>
                     <button type="button" class="btn-add" onclick="addItemRow()">
                         <i class="fa-solid fa-plus"></i> নতুন আইটেম
                     </button>
 
-                    <div class="section-title" style="margin-top:1.5rem;"><i class="fa-solid fa-calculator"></i> হিসেব ও সমন্বয়</div>
+                    <div class="section-title" style="margin-top:1.5rem;">
+                        <i class="fa-solid fa-calculator"></i> হিসেব ও সমন্বয়
+                    </div>
                     <div class="two-col">
                         <div class="form-group">
                             <label for="prevDue">আগের পাওনা (৳)</label>
-                            <input type="number" id="prevDue" class="form-control" value="${defaults.adjustments.prevDue}" min="0" oninput="updateVoucher()">
+                            <input type="number" id="prevDue" class="form-control"
+                                   value="${defaults.adjustments.prevDue}" min="0">
                         </div>
                         <div class="form-group">
                             <label for="discount">ডিসকাউন্ট/ছাড় (৳)</label>
-                            <input type="number" id="discount" class="form-control" value="${defaults.adjustments.discount}" min="0" oninput="updateVoucher()">
+                            <input type="number" id="discount" class="form-control"
+                                   value="${defaults.adjustments.discount}" min="0">
                         </div>
                     </div>
                     <div class="two-col">
                         <div class="form-group">
                             <label for="paidAmount">জমা/নগদ পরিশোধ (৳)</label>
-                            <input type="number" id="paidAmount" class="form-control" value="${defaults.adjustments.paid}" min="0" oninput="updateVoucher()">
+                            <input type="number" id="paidAmount" class="form-control"
+                                   value="${defaults.adjustments.paid}" min="0">
                         </div>
                     </div>
                 </div>
@@ -115,13 +132,9 @@
                         </button>
                     </div>
 
-                    <!-- ============ VOUCHER PAPER ============ -->
                     <div class="voucher-paper" id="voucher-paper">
-
-                        <!-- Colorful top bar -->
                         <div class="v-topbar"></div>
 
-                        <!-- Header -->
                         <div class="v-header">
                             <div class="v-shop-info">
                                 <h2 id="v-shopName"></h2>
@@ -131,7 +144,6 @@
                             <div id="v-logo-container" class="v-logo-box"></div>
                         </div>
 
-                        <!-- Meta strip -->
                         <div class="v-meta">
                             <div class="v-meta-item">
                                 <span class="v-meta-label">ক্রেতার নাম</span>
@@ -151,7 +163,6 @@
                             </div>
                         </div>
 
-                        <!-- Items table -->
                         <table class="v-table">
                             <thead>
                                 <tr>
@@ -165,7 +176,6 @@
                             <tbody id="v-items-body"></tbody>
                         </table>
 
-                        <!-- Summary -->
                         <div class="v-summary-container">
                             <table class="v-summary-table">
                                 <tr><td>সাব-টোটাল</td><td class="text-right"><span id="v-subtotal">০</span> ৳</td></tr>
@@ -177,7 +187,6 @@
                             </table>
                         </div>
 
-                        <!-- Footer with signatures -->
                         <div class="v-signatures">
                             <div class="sig-box"><div class="sig-line"></div><p>ক্রেতার স্বাক্ষর</p></div>
                             <div class="sig-box"><div class="sig-line"></div><p>বিক্রেতার স্বাক্ষর</p></div>
@@ -187,13 +196,14 @@
                             <i class="fa-solid fa-heart"></i> ধন্যবাদ! আবার আসবেন।
                         </div>
                     </div>
-                    <!-- ============ /VOUCHER PAPER ============ -->
                 </div>
             </div>
         </section>
     `);
 
-    /* ---------- HISTORY ---------- */
+    /* =====================================================
+       HISTORY
+       ===================================================== */
     Router.register('/history', () => {
         const vouchers = API.listVouchers();
         const listHtml = vouchers.length
@@ -213,7 +223,9 @@
                     </div>
                 </div>
             `).join('')
-            : `<p style="color:var(--text-muted);text-align:center;padding:2rem;">কোনো সেভ করা ভাউচার নেই।</p>`;
+            : `<p style="color:var(--text-muted);text-align:center;padding:2rem;">
+                 কোনো সেভ করা ভাউচার নেই।
+               </p>`;
 
         return `
             <section class="history-view">
@@ -223,24 +235,48 @@
         `;
     });
 
-    /* ---------- After-route hook ---------- */
+    /* =====================================================
+       AFTER-ROUTE HOOK — critical for binding inputs
+       ===================================================== */
     window.onRouteRendered = function (path) {
-        if (path === '/create') {
-            ItemsModule.clearAll();
-            (defaults.items || []).forEach(it => ItemsModule.addRow(it.name, it.price, it.qty));
-            if (!defaults.items || !defaults.items.length) ItemsModule.addRow();
+        if (path !== '/create') return;
 
-            window._logoDataUrl = defaults.shop.logo || CONFIG.DEFAULT_LOGO;
-            updateVoucher();
+        /* --- Bind all form inputs (replaces inline oninput) --- */
+        ['shopName', 'shopContact', 'shopAddress', 'custName',
+         'voucherNo', 'prevDue', 'discount', 'paidAmount'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', window.updateVoucher);
+        });
 
-            if (window._pendingLoadVoucher) {
-                VoucherModule.populateForm(window._pendingLoadVoucher);
-                window._pendingLoadVoucher = null;
-            }
+        /* --- Populate items from defaults --- */
+        ItemsModule.clearAll();
+        (defaults.items || []).forEach(it =>
+            ItemsModule.addRow(it.name, it.price, it.qty)
+        );
+        if (!defaults.items || !defaults.items.length) ItemsModule.addRow();
+
+        /* --- Auto-generate voucher number if empty --- */
+        const voucherNoEl = document.getElementById('voucherNo');
+        if (voucherNoEl && !voucherNoEl.value.trim()) {
+            voucherNoEl.value = window.generateVoucherNo();
+        }
+
+        /* --- Logo default --- */
+        window._logoDataUrl = defaults.shop.logo || CONFIG.DEFAULT_LOGO;
+
+        /* --- First calculation --- */
+        window.updateVoucher();
+
+        /* --- If user clicked Load from history --- */
+        if (window._pendingLoadVoucher) {
+            VoucherModule.populateForm(window._pendingLoadVoucher);
+            window._pendingLoadVoucher = null;
         }
     };
 
-    /* ---------- Helpers ---------- */
+    /* =====================================================
+       HELPERS
+       ===================================================== */
     window.escapeAttr = (v) => String(v ?? '')
         .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
         .replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -249,28 +285,25 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    /* ---------- Logo upload ---------- */
     window.loadLogo = function (event) {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
             window._logoDataUrl = e.target.result;
-            updateVoucher();
+            window.updateVoucher();
         };
         reader.readAsDataURL(file);
     };
 
-    /* ---------- Regenerate voucher number ---------- */
     window.regenVoucherNo = function () {
         const el = document.getElementById('voucherNo');
         if (el) {
             el.value = window.generateVoucherNo();
-            updateVoucher();
+            window.updateVoucher();
         }
     };
 
-    /* ---------- Save / Load / Delete ---------- */
     window.saveCurrentVoucher = async function () {
         await API.saveVoucher(VoucherModule.collectFormData());
         showToast('ভাউচার সেভ হয়েছে ✅');
@@ -290,7 +323,6 @@
         showToast('ভাউচার মুছে ফেলা হয়েছে');
     };
 
-    /* ---------- Toast ---------- */
     function showToast(msg) {
         let t = document.querySelector('.toast');
         if (!t) {
@@ -303,7 +335,9 @@
         setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    /* ---------- Boot router ---------- */
+    /* =====================================================
+       BOOT ROUTER
+       ===================================================== */
     Router.init();
 
 })();
