@@ -5,7 +5,6 @@
 window.VoucherModule = (function () {
 
     function renderPreview(data) {
-        /* Guard: don't run unless the voucher paper exists in DOM */
         if (!document.getElementById('voucher-paper')) return;
 
         /* ---- Shop header ---- */
@@ -27,6 +26,7 @@ window.VoucherModule = (function () {
 
         /* ---- Meta ---- */
         setText('v-custName', data.customer.name || '—');
+        /* Voucher number is text, NOT numeric — never pass through formatBn */
         setText('v-voucherNo', data.customer.voucherNo || '—');
 
         const now = new Date();
@@ -48,8 +48,8 @@ window.VoucherModule = (function () {
             tbody.innerHTML = `<tr><td colspan="5" class="v-empty">কোনো আইটেম যোগ করা হয়নি</td></tr>`;
         } else {
             data.items.forEach((it, idx) => {
-                const price = parseFloat(it.price) || 0;
-                const qty   = parseFloat(it.qty)   || 0;
+                const price = toNum(it.price);
+                const qty   = toNum(it.qty);
                 const lineTotal = price * qty;
                 subtotal += lineTotal;
 
@@ -66,9 +66,9 @@ window.VoucherModule = (function () {
         }
 
         /* ---- Totals ---- */
-        const prevDue  = parseFloat(data.adjustments.prevDue)  || 0;
-        const discount = parseFloat(data.adjustments.discount) || 0;
-        const paid     = parseFloat(data.adjustments.paid)     || 0;
+        const prevDue  = toNum(data.adjustments.prevDue);
+        const discount = toNum(data.adjustments.discount);
+        const paid     = toNum(data.adjustments.paid);
 
         const grandTotal = Math.max(0, subtotal + prevDue - discount);
         const due        = Math.max(0, grandTotal - paid);
@@ -97,9 +97,9 @@ window.VoucherModule = (function () {
             },
             items: ItemsModule.getRows(),
             adjustments: {
-                prevDue:  parseFloat(val('prevDue'))    || 0,
-                discount: parseFloat(val('discount'))   || 0,
-                paid:     parseFloat(val('paidAmount')) || 0
+                prevDue:  toNum(val('prevDue')),
+                discount: toNum(val('discount')),
+                paid:     toNum(val('paidAmount'))
             }
         };
     }
@@ -118,16 +118,36 @@ window.VoucherModule = (function () {
         setVal('paidAmount', data.adjustments?.paid     ?? 0);
 
         ItemsModule.clearAll();
-        (data.items || []).forEach(it => ItemsModule.addRow(it.name, it.price, it.qty));
+        (data.items || []).forEach(it =>
+            ItemsModule.addRow(it.name, it.price, it.qty)
+        );
         if (!data.items || !data.items.length) ItemsModule.addRow();
 
         window._logoDataUrl = data.shop?.logo || CONFIG.DEFAULT_LOGO;
         updateVoucher();
     }
 
+    /* ---------- Helpers ---------- */
     function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
     function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
     function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+
+    /* Convert any value (including Bengali digits) to a plain number */
+    function toNum(v) {
+        if (typeof v === 'number') return isFinite(v) ? v : 0;
+        let s = String(v ?? '').trim();
+        if (!s) return 0;
+
+        /* Map Bengali → ASCII digits */
+        const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        s = s.replace(/[০-৯]/g, ch => bn.indexOf(ch));
+
+        /* Strip anything that's not digit, dot or minus */
+        s = s.replace(/[^\d.\-]/g, '');
+        const n = parseFloat(s);
+        return isFinite(n) ? n : 0;
+    }
+
     function escapeHtml(s) {
         return String(s ?? '').replace(/[&<>"']/g, c => ({
             '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -137,7 +157,6 @@ window.VoucherModule = (function () {
     return { renderPreview, collectFormData, populateForm };
 })();
 
-/* Global — bound to form inputs */
 window.updateVoucher = function () {
     if (!document.getElementById('voucher-paper')) return;
     const data = VoucherModule.collectFormData();
