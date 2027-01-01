@@ -219,73 +219,82 @@
 /* =========================================================
    PRINT STYLES — FIXED
    ========================================================= */
-
+/* =========================================================
+   PRINT STYLES — RELIABLE
+   ========================================================= */
 @media print {
     @page {
         size: A4;
-        margin: 10mm;
+        margin: 8mm;
     }
 
+    /* Reset page */
     html, body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
-        width: 100%;
-        height: auto;
-        overflow: visible;
-    }
-
-    /* Hide everything except the voucher */
-    body > * { display: none !important; }
-    #app-outlet,
-    #app-outlet > * { display: block !important; }
-    .generator-view,
-    .builder-grid,
-    .preview-section { display: block !important; }
-
-    /* Hide form + UI chrome */
-    .form-section,
-    .action-bar,
-    .nav-bar,
-    .app-header,
-    .app-footer,
-    .toast {
-        display: none !important;
-    }
-
-    /* Reset layout wrappers so voucher fills the page */
-    .main-container,
-    .generator-view,
-    .builder-grid,
-    .preview-section {
-        margin: 0 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
         width: 100% !important;
-        box-shadow: none !important;
-        border: none !important;
-        background: transparent !important;
-        display: block !important;
-        grid-template-columns: 1fr !important;
-    }
-
-    /* The voucher itself */
-    #voucher-paper {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 0 1rem 0 !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        page-break-inside: avoid;
+        height: auto !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
     }
 
-    /* Preserve colors */
+    /* Hide everything by default */
+    body * {
+        visibility: hidden !important;
+    }
+
+    /* Re-show the voucher AND every ancestor of it */
+    #voucher-paper,
+    #voucher-paper * {
+        visibility: visible !important;
+    }
+
+    /* Position the voucher at the top-left of the page */
+    #voucher-paper {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 0 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* Hide UI chrome explicitly (belt & braces) */
+    .nav-bar,
+    .app-header,
+    .app-footer,
+    .action-bar,
+    .form-section,
+    .toast {
+        display: none !important;
+    }
+
+    /* Keep wrapper containers visible so voucher isn't clipped */
+    .main-container,
+    .generator-view,
+    .builder-grid,
+    .preview-section {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+    }
+
+    /* Force color printing on gradients & key backgrounds */
     .v-topbar,
     .v-table thead th,
     .v-summary-table tr.total-row td,
@@ -293,18 +302,20 @@
     .v-header {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        color-adjust: exact !important;
     }
 
-    /* Slightly tighter spacing for print */
-    .v-header { padding: 1rem 1.5rem 0.75rem 1.5rem !important; }
-    .v-meta { margin: 0.75rem 1.5rem 0.75rem 1.5rem !important; }
-    .v-table { width: calc(100% - 3rem) !important; margin: 0 1.5rem 1rem 1.5rem !important; }
-    .v-summary-container { padding: 0 1.5rem !important; }
-    .v-signatures { padding: 0 2rem !important; margin-top: 2rem !important; }
-
+    /* Solid title color (text-fill transparent doesn't print) */
     .v-shop-info h2 {
         -webkit-text-fill-color: #1e3a8a !important;
         color: #1e3a8a !important;
         background: none !important;
     }
+
+    /* Tighter spacing for print */
+    .v-header { padding: 1rem 1.5rem 0.75rem 1.5rem !important; }
+    .v-meta { margin: 0.75rem 1.5rem !important; }
+    .v-table { width: calc(100% - 3rem) !important; margin: 0 1.5rem 1rem 1.5rem !important; }
+    .v-summary-container { padding: 0 1.5rem !important; }
+    .v-signatures { padding: 0 2rem !important; margin-top: 2rem !important; }
 }
