@@ -1,112 +1,310 @@
-/* ============ VOUCHER PAPER ============ */
+/* =========================================================
+   MODERN COLORFUL VOUCHER
+   ========================================================= */
+
 .voucher-paper {
     background: #ffffff;
-    border: 2px solid #334155;
-    padding: 2rem;
-    border-radius: 4px;
+    border-radius: 14px;
     position: relative;
-    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(37, 99, 235, 0.15);
+    border: 1px solid #e2e8f0;
+    padding: 0 0 1.5rem 0;
+    font-size: 0.9rem;
 }
 
+/* Top gradient accent bar */
+.v-topbar {
+    height: 8px;
+    background: linear-gradient(90deg, #2563eb 0%, #7c3aed 40%, #db2777 70%, #f59e0b 100%);
+}
+
+/* ---------- Header ---------- */
 .v-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 2px double #334155;
-    padding-bottom: 1rem;
-    margin-bottom: 1.25rem;
-}
-.v-shop-info h2 { font-size: 1.6rem; color: #0f172a; font-weight: 700; }
-.v-shop-info p { font-size: 0.85rem; color: #475569; margin-top: 2px; }
-
-.v-logo-img {
-    max-width: 90px;
-    max-height: 90px;
-    object-fit: contain;
-    border-radius: 4px;
-}
-
-.v-meta {
-    display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 1rem;
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
-    background: #f8fafc;
-    padding: 8px 12px;
-    border-radius: 4px;
-    border: 1px dashed #cbd5e1;
-    flex-wrap: wrap;
+    padding: 1.5rem 2rem 1rem 2rem;
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+    border-bottom: 2px solid #dbeafe;
 }
-.v-meta p span { font-weight: 600; }
 
-/* ============ VOUCHER TABLE ============ */
-.v-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 1.25rem;
-}
-.v-table th, .v-table td {
-    border: 1px solid #cbd5e1;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-    text-align: left;
-}
-.v-table th {
-    background-color: #f1f5f9;
-    color: #1e293b;
+.v-shop-info h2 {
+    font-size: 1.7rem;
     font-weight: 700;
+    background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #1e3a8a;
+    letter-spacing: -0.3px;
+}
+.v-shop-info p {
+    font-size: 0.85rem;
+    color: #475569;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.v-shop-info p i { color: #2563eb; }
+
+.v-logo-box {
+    flex-shrink: 0;
+    width: 92px;
+    height: 92px;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 2px solid #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    padding: 6px;
+}
+.v-logo-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* ---------- Meta strip ---------- */
+.v-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 1.25rem 2rem 1rem 2rem;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+    overflow: hidden;
+}
+.v-meta-item {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-right: 1px dashed #cbd5e1;
+}
+.v-meta-item:last-child { border-right: none; }
+.v-meta-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.v-meta-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* ---------- Items table ---------- */
+.v-table {
+    width: calc(100% - 4rem);
+    margin: 0 2rem 1.25rem 2rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+.v-table thead th {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 12px 10px;
+    text-align: left;
+    border: none;
+}
+.v-table tbody td {
+    padding: 10px 10px;
+    font-size: 0.9rem;
+    color: #1e293b;
+    border-top: 1px solid #f1f5f9;
+}
+.v-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+.v-table tbody tr:hover td {
+    background: #eff6ff;
 }
 .v-table td.text-right, .v-table th.text-right { text-align: right; }
 .v-table td.text-center, .v-table th.text-center { text-align: center; }
+.v-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 1.5rem !important;
+    font-style: italic;
+}
 
-/* ============ SUMMARY ============ */
+/* ---------- Summary ---------- */
 .v-summary-container {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 2rem;
+    padding: 0 2rem;
+    margin-bottom: 1.5rem;
 }
 .v-summary-table {
-    width: 240px;
+    width: 280px;
     border-collapse: collapse;
+    font-size: 0.9rem;
 }
-.v-summary-table td { padding: 5px 8px; font-size: 0.9rem; }
-.v-summary-table tr.total-row {
+.v-summary-table td {
+    padding: 8px 12px;
+    color: #334155;
+}
+.v-summary-table td:first-child {
+    color: #64748b;
+    font-weight: 500;
+}
+.v-summary-table td.text-right {
+    text-align: right;
+    font-weight: 600;
+    color: #0f172a;
+}
+.v-summary-table tr.total-row td {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #ffffff !important;
     font-weight: 700;
-    border-top: 2px solid #0f172a;
-    border-bottom: 2px double #0f172a;
     font-size: 1rem;
-    background: #f8fafc;
+    padding: 12px;
 }
+.v-summary-table tr.total-row td:first-child { color: #ffffff !important; }
+.v-summary-table tr.total-row td.text-right { color: #ffffff !important; }
+.v-summary-table tr.due-row td {
+    background: #fee2e2;
+    color: #b91c1c !important;
+    font-weight: 700;
+    padding: 10px 12px;
+}
+.v-summary-table tr.due-row td:first-child { color: #b91c1c !important; }
+.v-summary-table tr.due-row td.text-right { color: #b91c1c !important; }
 
-/* ============ SIGNATURES ============ */
+/* ---------- Signatures ---------- */
 .v-signatures {
-    margin-top: 4rem;
+    margin-top: 3rem;
+    padding: 0 3rem;
     display: flex;
     justify-content: space-between;
-    padding: 0 1rem;
+    gap: 2rem;
 }
-.sig-box { text-align: center; width: 160px; }
-.sig-line { border-top: 1px dashed #475569; margin-bottom: 5px; }
-.sig-box p { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.sig-box { text-align: center; width: 170px; }
+.sig-line {
+    border-top: 1.5px dashed #64748b;
+    margin-bottom: 6px;
+}
+.sig-box p {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+}
 
-/* ============ PRINT ============ */
+/* ---------- Footer note ---------- */
+.v-footer-note {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.82rem;
+    color: #7c3aed;
+    font-weight: 600;
+}
+.v-footer-note i { color: #db2777; }
+
+/* =========================================================
+   PRINT STYLES — FIXED
+   ========================================================= */
+
 @media print {
-    body * { visibility: hidden; }
-    #voucher-paper, #voucher-paper * { visibility: visible; }
-    #voucher-paper {
-        position: absolute;
-        left: 0; top: 0;
-        width: 100%;
-        border: none;
-        box-shadow: none;
-        padding: 0;
+    @page {
+        size: A4;
+        margin: 10mm;
     }
-    .nav-bar, .app-header, .app-footer,
-    .action-bar, .form-section {
+
+    html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    /* Hide everything except the voucher */
+    body > * { display: none !important; }
+    #app-outlet,
+    #app-outlet > * { display: block !important; }
+    .generator-view,
+    .builder-grid,
+    .preview-section { display: block !important; }
+
+    /* Hide form + UI chrome */
+    .form-section,
+    .action-bar,
+    .nav-bar,
+    .app-header,
+    .app-footer,
+    .toast {
         display: none !important;
     }
-    .main-container { margin: 0; padding: 0; max-width: 100%; }
-    .builder-grid { grid-template-columns: 1fr; gap: 0; }
-    .preview-section { border: none; box-shadow: none; padding: 0; }
+
+    /* Reset layout wrappers so voucher fills the page */
+    .main-container,
+    .generator-view,
+    .builder-grid,
+    .preview-section {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: transparent !important;
+        display: block !important;
+        grid-template-columns: 1fr !important;
+    }
+
+    /* The voucher itself */
+    #voucher-paper {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 0 1rem 0 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+
+    /* Preserve colors */
+    .v-topbar,
+    .v-table thead th,
+    .v-summary-table tr.total-row td,
+    .v-summary-table tr.due-row td,
+    .v-header {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Slightly tighter spacing for print */
+    .v-header { padding: 1rem 1.5rem 0.75rem 1.5rem !important; }
+    .v-meta { margin: 0.75rem 1.5rem 0.75rem 1.5rem !important; }
+    .v-table { width: calc(100% - 3rem) !important; margin: 0 1.5rem 1rem 1.5rem !important; }
+    .v-summary-container { padding: 0 1.5rem !important; }
+    .v-signatures { padding: 0 2rem !important; margin-top: 2rem !important; }
+
+    .v-shop-info h2 {
+        -webkit-text-fill-color: #1e3a8a !important;
+        color: #1e3a8a !important;
+        background: none !important;
+    }
 }
