@@ -11,11 +11,17 @@
     .cards-grid { grid-template-columns: 1fr; gap: 1.25rem; }
     .card { padding: 1.5rem; }
     .two-col { grid-template-columns: 1fr; }
-    .v-header { flex-direction: column; gap: 1rem; }
-    .v-meta { flex-direction: column; gap: 6px; }
-    .v-summary-container { justify-content: flex-start; }
+
+    .v-header { flex-direction: column; text-align: center; }
+    .v-logo-box { margin: 0 auto; }
+    .v-meta { grid-template-columns: repeat(2, 1fr); }
+    .v-meta-item:nth-child(2) { border-right: none; }
+    .v-meta-item:nth-child(1),
+    .v-meta-item:nth-child(2) { border-bottom: 1px dashed #cbd5e1; }
+
+    .v-summary-container { justify-content: center; padding: 0 1rem; }
     .v-summary-table { width: 100%; }
-    .v-signatures { flex-direction: column; gap: 2rem; align-items: center; margin-top: 2.5rem; }
+    .v-signatures { flex-direction: column; align-items: center; gap: 2rem; padding: 0 1rem; }
     .sig-box { width: 100%; max-width: 220px; }
 }
 
@@ -24,12 +30,23 @@
     .item-row { grid-template-columns: 1.6fr 1fr 1fr 36px; gap: 6px; }
     .items-form-header span { font-size: 0.75rem; }
     .form-control { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
-    .voucher-paper { padding: 1rem; }
-    .v-table th, .v-table td { padding: 6px 6px; font-size: 0.8rem; }
+
+    .voucher-paper { border-radius: 10px; }
+    .v-header { padding: 1rem; }
+    .v-shop-info h2 { font-size: 1.3rem; }
+    .v-meta { margin: 0.75rem 1rem; }
+    .v-table { width: calc(100% - 2rem); margin: 0 1rem 1rem 1rem; }
+    .v-table th, .v-table td { padding: 6px 6px; font-size: 0.78rem; }
+    .v-summary-container { padding: 0 1rem; }
+    .v-signatures { padding: 0 1rem; margin-top: 2rem; }
+
     .nav-link, .back-btn { font-size: 0.8rem; padding: 0.35rem 0.6rem; }
 }
 
 @media (max-width: 360px) {
     .app-header h1 { font-size: 1.2rem; }
     .hero-section h2 { font-size: 1.25rem; }
+    .v-meta { grid-template-columns: 1fr; }
+    .v-meta-item { border-right: none !important; border-bottom: 1px dashed #cbd5e1; }
+    .v-meta-item:last-child { border-bottom: none; }
 }
