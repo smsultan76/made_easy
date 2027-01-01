@@ -1,5 +1,5 @@
 /* =========================================================
-   MAIN MODULE  (fixed)
+   MAIN MODULE  (fixed — voucher number persistence)
    ========================================================= */
 
 (async function bootstrap() {
@@ -7,7 +7,7 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     window._logoDataUrl = CONFIG.DEFAULT_LOGO;
 
-    /* Load defaults */
+    /* Load defaults from JSON */
     const defaults = await API.fetchDefaults();
     console.log('[App] Defaults loaded:', defaults);
 
@@ -132,6 +132,7 @@
                         </button>
                     </div>
 
+                    <!-- ============ VOUCHER PAPER ============ -->
                     <div class="voucher-paper" id="voucher-paper">
                         <div class="v-topbar"></div>
 
@@ -144,6 +145,7 @@
                             <div id="v-logo-container" class="v-logo-box"></div>
                         </div>
 
+                        <!-- ===== NEW META: stacked, date+time together ===== -->
                         <div class="v-meta">
                             <div class="v-meta-item">
                                 <span class="v-meta-label">ক্রেতার নাম</span>
@@ -154,14 +156,15 @@
                                 <span class="v-meta-value" id="v-voucherNo">—</span>
                             </div>
                             <div class="v-meta-item">
-                                <span class="v-meta-label">তারিখ</span>
-                                <span class="v-meta-value" id="v-date"></span>
-                            </div>
-                            <div class="v-meta-item">
-                                <span class="v-meta-label">সময়</span>
-                                <span class="v-meta-value" id="v-time"></span>
+                                <span class="v-meta-label">তারিখ ও সময়</span>
+                                <span class="v-meta-value">
+                                    <span id="v-date"></span>
+                                    <span class="v-meta-sep">·</span>
+                                    <span id="v-time"></span>
+                                </span>
                             </div>
                         </div>
+                        <!-- ===== /NEW META ===== -->
 
                         <table class="v-table">
                             <thead>
@@ -236,38 +239,44 @@
     });
 
     /* =====================================================
-       AFTER-ROUTE HOOK — critical for binding inputs
+       AFTER-ROUTE HOOK
        ===================================================== */
     window.onRouteRendered = function (path) {
         if (path !== '/create') return;
 
-        /* --- Bind all form inputs (replaces inline oninput) --- */
+        /* Bind form inputs */
         ['shopName', 'shopContact', 'shopAddress', 'custName',
-         'voucherNo', 'prevDue', 'discount', 'paidAmount'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.addEventListener('input', window.updateVoucher);
-        });
+            'voucherNo', 'prevDue', 'discount', 'paidAmount'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', window.updateVoucher);
+            });
 
-        /* --- Populate items from defaults --- */
+        /* Populate items */
         ItemsModule.clearAll();
         (defaults.items || []).forEach(it =>
             ItemsModule.addRow(it.name, it.price, it.qty)
         );
         if (!defaults.items || !defaults.items.length) ItemsModule.addRow();
 
-        /* --- Auto-generate voucher number if empty --- */
+        /* =====================================================
+           FIX: Voucher number — always generate if empty.
+           This runs AFTER the input exists in DOM.
+           ===================================================== */
         const voucherNoEl = document.getElementById('voucherNo');
-        if (voucherNoEl && !voucherNoEl.value.trim()) {
-            voucherNoEl.value = window.generateVoucherNo();
+        if (voucherNoEl) {
+            if (!voucherNoEl.value || !voucherNoEl.value.trim()) {
+                voucherNoEl.value = window.generateVoucherNo();
+                console.log('[App] Auto-generated voucher no:', voucherNoEl.value);
+            }
         }
 
-        /* --- Logo default --- */
+        /* Logo default */
         window._logoDataUrl = defaults.shop.logo || CONFIG.DEFAULT_LOGO;
 
-        /* --- First calculation --- */
+        /* First calculation */
         window.updateVoucher();
 
-        /* --- If user clicked Load from history --- */
+        /* Handle Load from history */
         if (window._pendingLoadVoucher) {
             VoucherModule.populateForm(window._pendingLoadVoucher);
             window._pendingLoadVoucher = null;
@@ -335,9 +344,6 @@
         setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    /* =====================================================
-       BOOT ROUTER
-       ===================================================== */
     Router.init();
 
 })();
