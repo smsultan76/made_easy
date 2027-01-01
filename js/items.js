@@ -1,39 +1,55 @@
-
 /* =========================================================
-   ITEMS MODULE
-   Manages dynamic product rows in the form.
+   ITEMS MODULE  (fixed per-row delete)
    ========================================================= */
 
 window.ItemsModule = (function () {
     let counter = 0;
 
     function addRow(name = '', price = '', qty = 1) {
-        counter++;
         const container = document.getElementById('items-container');
         if (!container) return;
 
+        counter++;
+        const rowId = `item-row-${counter}`;
+
         const row = document.createElement('div');
         row.className = 'item-row';
-        row.id = `item-row-${counter}`;
+        row.id = rowId;
+        row.dataset.rowId = rowId;   // <-- unique id kept on the node
 
         row.innerHTML = `
             <input type="text" class="form-control item-name" placeholder="পণ্যের নাম"
-                   value="${escapeAttr(name)}" oninput="updateVoucher()">
+                   value="${escapeAttr(name)}">
             <input type="number" class="form-control item-price" placeholder="দর"
-                   value="${price}" min="0" step="any" oninput="updateVoucher()">
+                   value="${price}" min="0" step="any">
             <input type="number" class="form-control item-qty" placeholder="পরিমাণ"
-                   value="${qty}" min="1" oninput="updateVoucher()">
-            <button type="button" class="btn-danger" onclick="ItemsModule.removeRow('${counter}')">
+                   value="${qty}" min="1" step="any">
+            <button type="button" class="btn-danger" title="এই আইটেম মুছুন">
                 <i class="fa-solid fa-trash"></i>
             </button>
         `;
+
+        /* Bind recalc */
+        row.querySelector('.item-name').addEventListener('input', recalc);
+        row.querySelector('.item-price').addEventListener('input', recalc);
+        row.querySelector('.item-qty').addEventListener('input', recalc);
+
+        /* FIX: bind delete to THIS row's own id, captured in closure */
+        row.querySelector('.btn-danger').addEventListener('click', function () {
+            removeRowById(rowId);
+        });
+
         container.appendChild(row);
+        recalc();
     }
 
-    function removeRow(id) {
-        const el = document.getElementById(`item-row-${id}`);
-        if (el) el.remove();
-        if (typeof updateVoucher === 'function') updateVoucher();
+    /* Remove by the row's own DOM id — works for any row, not just the last */
+    function removeRowById(rowId) {
+        const el = document.getElementById(rowId);
+        if (el) {
+            el.remove();
+            recalc();
+        }
     }
 
     function clearAll() {
@@ -45,21 +61,36 @@ window.ItemsModule = (function () {
     function getRows() {
         const rows = [];
         document.querySelectorAll('.item-row').forEach(row => {
-            const name = row.querySelector('.item-name').value.trim();
-            const price = parseFloat(row.querySelector('.item-price').value) || 0;
-            const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+            const nameEl  = row.querySelector('.item-name');
+            const priceEl = row.querySelector('.item-price');
+            const qtyEl   = row.querySelector('.item-qty');
+            if (!nameEl || !priceEl || !qtyEl) return;
+
+            const name  = (nameEl.value || '').trim();
+            const price = parseFloat(priceEl.value) || 0;
+            const qty   = parseFloat(qtyEl.value)   || 0;
+
             if (name || price || qty) rows.push({ name, price, qty });
         });
         return rows;
     }
 
-    function escapeAttr(v) {
-        return String(v).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    function recalc() {
+        if (document.getElementById('voucher-paper') &&
+            typeof window.updateVoucher === 'function') {
+            window.updateVoucher();
+        }
     }
 
-    return { addRow, removeRow, clearAll, getRows };
+    function escapeAttr(v) {
+        return String(v ?? '').replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* Expose public API */
+    return { addRow, removeRowById, clearAll, getRows, recalc };
 })();
 
-/* Global shims used by inline handlers */
+/* Global shims */
 window.addItemRow = () => ItemsModule.addRow();
-window.removeItemRow = (id) => ItemsModule.removeRow(id);
+window.removeItemRow = (id) => ItemsModule.removeRowById(id);
