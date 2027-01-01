@@ -1,24 +1,29 @@
 /* =========================================================
-   VOUCHER MODULE
+   VOUCHER MODULE  (fixed)
    ========================================================= */
 
 window.VoucherModule = (function () {
 
     function renderPreview(data) {
+        /* Guard: don't run unless the voucher paper exists in DOM */
         if (!document.getElementById('voucher-paper')) return;
 
         /* ---- Shop header ---- */
         setText('v-shopName', data.shop.name || 'দোকানের নাম');
-        document.getElementById('v-shopAddress').innerHTML =
+        const addrEl = document.getElementById('v-shopAddress');
+        if (addrEl) addrEl.innerHTML =
             `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(data.shop.address || 'ঠিকানা')}`;
-        document.getElementById('v-shopContact').innerHTML =
+        const contEl = document.getElementById('v-shopContact');
+        if (contEl) contEl.innerHTML =
             `<i class="fa-solid fa-phone"></i> ${escapeHtml(data.shop.contact || 'মোবাইল')}`;
 
-        /* ---- Logo (uses uploaded dataURL or fallback file) ---- */
+        /* ---- Logo ---- */
         const logoBox = document.getElementById('v-logo-container');
-        const logoSrc = data.shop.logo || CONFIG.DEFAULT_LOGO;
-        logoBox.innerHTML = `<img src="${logoSrc}" class="v-logo-img" alt="Logo"
-            onerror="this.style.display='none'">`;
+        if (logoBox) {
+            const logoSrc = data.shop.logo || CONFIG.DEFAULT_LOGO;
+            logoBox.innerHTML = `<img src="${logoSrc}" class="v-logo-img" alt="Logo"
+                onerror="this.style.display='none'">`;
+        }
 
         /* ---- Meta ---- */
         setText('v-custName', data.customer.name || '—');
@@ -34,21 +39,26 @@ window.VoucherModule = (function () {
 
         /* ---- Items ---- */
         const tbody = document.getElementById('v-items-body');
+        if (!tbody) return;
+
         tbody.innerHTML = '';
         let subtotal = 0;
 
-        if (!data.items.length) {
+        if (!data.items || !data.items.length) {
             tbody.innerHTML = `<tr><td colspan="5" class="v-empty">কোনো আইটেম যোগ করা হয়নি</td></tr>`;
         } else {
             data.items.forEach((it, idx) => {
-                const lineTotal = it.price * it.qty;
+                const price = parseFloat(it.price) || 0;
+                const qty   = parseFloat(it.qty)   || 0;
+                const lineTotal = price * qty;
                 subtotal += lineTotal;
+
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="text-center">${toBengaliNumerals(idx + 1)}</td>
                     <td>${escapeHtml(it.name || '—')}</td>
-                    <td class="text-right">${formatBnWithComma(it.price)}</td>
-                    <td class="text-center">${toBengaliNumerals(it.qty)}</td>
+                    <td class="text-right">${formatBnWithComma(price)}</td>
+                    <td class="text-center">${toBengaliNumerals(qty)}</td>
                     <td class="text-right"><strong>${formatBnWithComma(lineTotal)}</strong></td>
                 `;
                 tbody.appendChild(tr);
@@ -56,9 +66,9 @@ window.VoucherModule = (function () {
         }
 
         /* ---- Totals ---- */
-        const prevDue  = data.adjustments.prevDue  || 0;
-        const discount = data.adjustments.discount || 0;
-        const paid     = data.adjustments.paid     || 0;
+        const prevDue  = parseFloat(data.adjustments.prevDue)  || 0;
+        const discount = parseFloat(data.adjustments.discount) || 0;
+        const paid     = parseFloat(data.adjustments.paid)     || 0;
 
         const grandTotal = Math.max(0, subtotal + prevDue - discount);
         const due        = Math.max(0, grandTotal - paid);
@@ -115,7 +125,6 @@ window.VoucherModule = (function () {
         updateVoucher();
     }
 
-    /* ---------- Helpers ---------- */
     function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
     function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
     function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
@@ -128,7 +137,9 @@ window.VoucherModule = (function () {
     return { renderPreview, collectFormData, populateForm };
 })();
 
+/* Global — bound to form inputs */
 window.updateVoucher = function () {
+    if (!document.getElementById('voucher-paper')) return;
     const data = VoucherModule.collectFormData();
     VoucherModule.renderPreview(data);
 };
