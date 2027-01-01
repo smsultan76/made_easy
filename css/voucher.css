@@ -75,7 +75,7 @@
    ========================================================= */
 .v-meta {
     display: flex;
-    flex-direction: column;
+    /* flex-direction: column; */
     gap: 10px;
     margin: 1.25rem 2rem 1.25rem 2rem;
     padding: 0;
@@ -285,10 +285,10 @@
         queries don't collapse the voucher.
    ========================================================= */
 @media print {
-    @page {
+    /* @page {
         size: A4;
         margin: 10mm;
-    }
+    } */
 
     /* Force color printing everywhere */
     html, body {
@@ -366,7 +366,7 @@
     }
     .v-meta {
         display: flex !important;
-        flex-direction: column !important;
+        /* flex-direction: column !important; */
         grid-template-columns: none !important;
         margin: 0.75rem 1.5rem !important;
         gap: 8px !important;
