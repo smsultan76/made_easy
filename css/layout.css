@@ -19,6 +19,8 @@
     margin: 0;
     padding: 0;
     font-family: 'Hind Siliguri', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
 body {
@@ -141,7 +143,7 @@ body {
     font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
 }
 
-/* ---------- Generator layout ---------- */
+/* ---------- Generator ---------- */
 .generator-view { display: block; }
 .builder-grid {
     display: grid;
@@ -186,7 +188,7 @@ body {
 }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
-/* ---------- Dynamic item rows ---------- */
+/* ---------- Item rows ---------- */
 .items-form-header {
     display: grid;
     grid-template-columns: 2.5fr 1fr 1fr 40px;
@@ -222,6 +224,18 @@ body {
 }
 .btn-add:hover { background: #059669; }
 
+.btn-icon {
+    background: #eff6ff;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    width: 42px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+}
+.btn-icon:hover { background: #dbeafe; }
+
 /* ---------- Action bar ---------- */
 .action-bar {
     margin-bottom: 1rem;
@@ -236,12 +250,10 @@ body {
 }
 .btn-print:hover { background: var(--primary-hover); }
 
-/* ---------- History view ---------- */
+/* ---------- History ---------- */
 .history-view { max-width: 900px; margin: 0 auto; }
 .history-view h2 { color: #1e3a8a; margin-bottom: 1rem; }
-.history-list {
-    display: grid; gap: 1rem;
-}
+.history-list { display: grid; gap: 1rem; }
 .history-item {
     background: #fff;
     border: 1px solid var(--border-color);
